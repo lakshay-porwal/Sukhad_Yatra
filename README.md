@@ -4,295 +4,397 @@
 
 ### **Smarter Journeys. Safer Connections.**
 
-**Real-Time Connection-Protection & Journey-Intelligence Platform for Indian Railways**
+**Built for Winter Hacks — In Collaboration with AWS Builder Center**
 
+*An Event-Driven Serverless Railway Intelligence, Connection-Protection & Backup Recovery Platform for Indian Railways*
+
+[![Built for Winter Hacks](https://img.shields.io/badge/Winter%20Hacks-AWS%20Builder%20Center-FF9900?style=flat-square&logo=amazonaws&logoColor=white)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-176B52?style=flat-square)](./LICENSE)
-[![React 19](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite%208-176B52?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/Language-TypeScript-1B5698?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Three.js](https://img.shields.io/badge/3D%20Engine-Three.js%20%2B%20R3F-14231D?style=flat-square&logo=threedotjs&logoColor=white)](https://threejs.org/)
-[![AWS Serverless](https://img.shields.io/badge/Backend-AWS%20SAM%20%2B%20DynamoDB-D98218?style=flat-square&logo=amazonaws&logoColor=white)](https://aws.amazon.com/serverless/sam/)
-[![Groq AI](https://img.shields.io/badge/AI-Groq%20%2B%20RailRadar-C62828?style=flat-square)](https://groq.com/)
-[![Tests](https://img.shields.io/badge/Tests-29%2F29%20Passing%20(Vitest)-16865D?style=flat-square)](./tests)
+[![Frontend](https://img.shields.io/badge/Frontend-React%2019%20%7C%20TypeScript%20%7C%20Vite%208-1B5698?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
+[![3D Visuals](https://img.shields.io/badge/3D%20Engine-Three.js%20%2B%20React%20Three%20Fiber-14231D?style=flat-square&logo=threedotjs&logoColor=white)](https://threejs.org/)
+[![AWS Amplify](https://img.shields.io/badge/AWS-Amplify%20Hosting-FF9900?style=flat-square&logo=awsamplify&logoColor=white)](#aws-amplify-frontend-hosting--spa-routing)
+[![AWS API Gateway](https://img.shields.io/badge/AWS-API%20Gateway-C62828?style=flat-square&logo=amazonaws&logoColor=white)](./template.yaml)
+[![AWS Lambda](https://img.shields.io/badge/AWS-Lambda%20(Node%2020)-D98218?style=flat-square&logo=awslambda&logoColor=white)](./backend/src/lambdas/)
+[![Amazon DynamoDB](https://img.shields.io/badge/AWS-DynamoDB%20(6%20Tables)-1B5698?style=flat-square&logo=amazondynamodb&logoColor=white)](./template.yaml)
+[![Amazon EventBridge](https://img.shields.io/badge/AWS-EventBridge-C62828?style=flat-square&logo=amazonaws&logoColor=white)](./template.yaml)
+[![Amazon SNS](https://img.shields.io/badge/AWS-SNS%20Alerts-6D28D9?style=flat-square&logo=amazonaws&logoColor=white)](./backend/src/lambdas/pollTrains.ts)
+[![Amazon SageMaker](https://img.shields.io/badge/AWS-SageMaker-176B52?style=flat-square&logo=amazonaws&logoColor=white)](./backend/src/lambdas/predictDelay.ts)
+[![Tests](https://img.shields.io/badge/Vitest-29%2F29%20Passing-16865D?style=flat-square)](./tests)
 
-[The Problem](#the-problem) · [Key Features](#key-features) · [How Risk Works](#connection-risk-engine--worked-example) · [Architecture](#system--aws-serverless-architecture) · [API Reference](#api-endpoints) · [Quick Start](#quick-start-local-development) · [Deployment](#aws-deployment-sam--amplify) · [License](#license)
+[Problem Statement](#1-problem-statement) · [Our Solution](#2-our-solution) · [Core Features](#3-core-features) · [Risk Engine](#4-connection-risk-engine--worked-example) · [AWS Architecture](#5-aws-cloud--serverless-architecture) · [DynamoDB Model](#6-amazon-dynamodb-data-model-6-tables) · [Project Structure](#7-organized-repository-structure) · [API Reference](#8-backend-api-reference) · [Team & Roles](#9-team-sukhad-yatra--roles--achievements) · [Quick Start](#10-quick-start-local-development) · [Deployment](#11-aws-cloud-deployment-sam--amplify) · [License](#14-license)
 
 </div>
 
 ---
 
-## The Problem
+## Executive Summary
 
-When Indian Railways passengers book connecting trains across major junctions like **New Delhi (`NDLS`)**, **Kanpur Central (`CNB`)**, **Itarsi (`ET`)**, or **Jodhpur (`JU`)**, every existing railway app only tracks **one train at a time**.
-
-During winter fog or upstream delays:
-- Passengers only discover they missed their second train **after** Train 1 reaches the junction—when backup trains are full and IRCTC TDR refund deadlines are missed.
-- Apps rarely account for **personal walking speed**, **luggage/elderly needs**, **footbridge crossing time**, or **data staleness**.
-- Stale delay readings get treated as live truth, creating false confidence.
-
-**Sukhad Yatra** treats both legs (`First Train → Change Station → Second Train`) as **one connected journey**—giving travellers clear answers in plain English, Hindi, and regional Indian languages.
+**Sukhad Yatra** is a cloud-native, serverless web platform engineered to protect Indian Railways passengers travelling across **multi-train connections**—especially during North Indian winter fog disruptions. Instead of tracking individual trains in isolation, Sukhad Yatra evaluates the complete **Train A → Interchange Station → Train B** transfer window in real time using deterministic risk math, **AWS Serverless microservices**, **automated EventBridge monitoring**, **bilingual Amazon SNS alerts**, **Amazon SageMaker inference**, **3D Three.js station/train visualizations**, and an application-scoped **Rail Sewak** AI travel companion.
 
 ---
 
-## Key Features
+## 1. Problem Statement
 
-### 1. Three-Way Smart Journey Planner (`/add-connection`)
-- **PNR Auto-Fill + Inline Manual Form (PNR Optional)**: Enter 1 or 2 ten-digit PNRs and train numbers, stations, schedules, and platforms automatically populate directly into the editable form below—or skip PNR completely and enter manually.
-- **Smart Route Search (`POST /ai/find-trips`)**: Don't know train numbers? Enter your starting city and destination to receive **both** the **Cheapest Option** and **Fastest Option** via Groq AI + RailRadar timetable hints, then load either route into the form in one click.
-- **Flexible Interchange Support**: Supports both same-station transfers and different-station city transfers (with automatic extra-buffer reminders) plus one-click **Find Trains (`/trains`)** handoff.
+Every winter across Indian Railways corridors, thousands of passengers travel on connecting trains through major interchange hubs such as **New Delhi (`NDLS`)**, **Kanpur Central (`CNB`)**, **Itarsi (`ET`)**, **Patna (`PNBE`)**, and **Jodhpur (`JU`)**—often holding **separate PNRs**.
 
-### 2. Real-Time Connection Engine & 3D Visualizations (`/protection`, `/coach-3d`)
-- **Cinematographic 3D Express Intro (`StartupSplash`)**: Opens with a 3D Three.js Indian Railways express train (`WAP-7` + Crimson Red LHB, Royal Blue Express, Forest Green coaches) gliding across a sunrise station forecourt (respects `prefers-reduced-motion`).
-- **4 Honest Connection States**: `SAFE` (20+ mins extra buffer), `RISKY` (0–19 mins left), `MISSED` (short on time or cancelled), and `UNCERTAIN` (live data missing or older than **15 minutes**—never faking live status).
-- **3D Train Twin & 3D Coach/Platform Guide**: Visualizes live risk state in 3D/2D and estimates exact coach-to-coach walking distance across platforms and Foot Overbridges (FOBs).
+Existing railway tracking tools fail connecting travellers in four critical ways:
 
-### 3. Contextual Recovery Inside My Journeys (`/my-journey`, `/plan-b`, `/escape-plan`)
-- Clean, decluttered trip cards keep trip-specific recovery actions right where they belong:
-  - **Plan B (`/plan-b`)**: Ranks the next catchable non-cancelled trains from RailRadar by earliest destination arrival and lowest wait time.
-  - **Escape Plan (`/escape-plan`)**: Multi-modal bus, metro, and cab alternatives with estimated INR fares (powered by OpenRouteService road distances).
-  - **Refund & TDR Assistant (`/refund`)**: 3-hour station surrender countdown timer and step-by-step IRCTC TDR checklist for linked vs. separate tickets.
-
-### 4. Rail Sewak — Application-Scoped AI Travel Helper (`POST /ai/rail-sewak`)
-- Circular floating assistant powered server-side by **Groq** (`openai/gpt-oss-120b`, with Gemini/OpenAI fallbacks).
-- Understands the passenger's active journey, slack buffer, freshness state, Plan B alternatives, and Escape routes.
-- Strictly scoped to Sukhad Yatra features and Indian Railways passenger queries in **English, Hindi, and Hinglish**—never exposing API keys to the browser or fabricating live train status.
-
-### 5. Find Trains, Family Pickup & Safety Suite
-- **Find Trains (`/trains`)**: IRCTC-style direct search (`GET /trains/between/:from/:to`) backed by a **24-hour DynamoDB timetable cache**.
-- **Privacy-Safe Family Pickup Link (`/p/:token`, `/share/:token`)**: Read-only arrival & platform tracker shared with family—never exposes passenger email or PNR.
-- **Night Safety (`/night-safety`), Winter Extra Time (`/winter-buffer`), Delay History (`/delay-history`) & 10 Indian Languages (`/settings`)**.
+1. **Isolated Single-Train Tracking**: Apps only display each train separately, leaving passengers to manually calculate transfer windows in the middle of stressful delays.
+2. **Late Discovery & Missed Recovery**: Passengers routinely discover a broken connection only **after** Train A arrives late—after onward Plan B trains have departed or filled up, and after **IRCTC TDR (Ticket Deposit Receipt)** filing deadlines expire.
+3. **Zero Personal Transfer Context**: Static schedules ignore walking pace (elderly travellers, families with kids, heavy luggage, wheelchair assistance), foot-overbridge (`FOB`) crossing distances, and seasonal winter fog cushions.
+4. **False Confidence from Stale Telemetry**: Many tools display outdated delay timestamps as live status without warning passengers when railway data feeds have gone silent.
 
 ---
 
-## Connection Risk Engine & Worked Example
+## 2. Our Solution
 
-```text
-Extra Buffer Left  =  Second Train Expected Departure
-                   − (First Train Expected Arrival + Walk Pace + Winter Fog + Safety Margin + Bridge/Platform Walk)
-```
+**Sukhad Yatra** transforms fragmented train tracking into proactive **End-to-End Connection Protection**:
 
-| Status | Color | Trigger Rule | Passenger Action |
+- **Unified Two-Leg Risk Intelligence**: Evaluates `Train A Expected Arrival + Personal Transfer & Fog Buffers` directly against `Train B Expected Departure` to classify every trip into four transparent states: **`SAFE`**, **`RISKY`**, **`MISSED`**, or **`UNCERTAIN`**.
+- **Proactive Background Monitoring**: Uses **Amazon EventBridge** scheduled polling + **Amazon SNS** bilingual notifications (`English + Hindi`) so risk alerts arrive *before* the passenger reaches the interchange junction—even when mobile data is patchy.
+- **Instant Actionable Recovery**: Automatically unlocks ranked onward **Plan B trains**, multi-modal road/metro/cab **Escape Plans**, and a live **3-hour IRCTC TDR countdown assistant**.
+- **Honest Data Freshness**: Never fabricates live timings—telemetry older than **15 minutes** or unavailable API feeds explicitly transition to **`UNCERTAIN`** with visible age timestamps.
+- **Effortless Planning & 3D Clarity**: Combines optional **PNR Auto-Fill**, **Smart City Route Finder (Cheapest vs. Fastest)**, **Find Trains**, **3D Coach & Platform Guide**, **Privacy-Safe Family Pickup Links (`/share/:token`)**, and **Rail Sewak AI**.
+
+| Existing Railway Apps | Sukhad Yatra Advantage |
+| :--- | :--- |
+| Track one train independently | Monitors **Train A + Interchange Walk + Train B** as one unified connection |
+| Reactive delay display after arrival | Proactive **Decision Cutoff** alert before arrival + automatic **Plan B** ranking |
+| Generic walking assumptions | Tailored **6 Transfer Profiles** (Luggage, Elderly/Kids, Wheelchair, Fast/Normal, Custom) |
+| Masks missing or outdated feeds | Explicit **`UNCERTAIN`** state with live data-age badge (`> 15m` staleness guard) |
+| Text-only station tables | Interactive **3D Startup Express**, **3D Train Twin** & **3D Coach/Platform Navigator** |
+
+---
+
+## 3. Core Features
+
+### Flexible Three-Way Journey Planning (`/add-connection`, `/trains`)
+- **PNR Auto-Fill (Optional)**: Enter 1 or 2 ten-digit PNRs (`POST /pnr`) to populate train numbers, interchange stations, schedules, and platforms directly into the editable planner form.
+- **AI Smart Route Finder (`POST /ai/find-trips`)**: Enter any origin and destination city (e.g., *Agra Cantt → Chandigarh*) to receive both the **Cheapest Option** and **Fastest Option**, and load either into the form in one click.
+- **Find Trains (`/trains`)**: IRCTC-style direct station-to-station train search (`GET /trains/between/:from/:to`) backed by a **24-hour Amazon DynamoDB timetable cache**.
+
+### Live Connection Check & Visual Orientation (`/protection`, `/my-journey`, `/coach-3d`)
+- **My Journeys Dashboard (`/my-journey`)**: Filter trips (`All`, `Upcoming`, `Past`, `Cancelled`), inspect summary metrics, and launch trip-specific **Plan B** or **Escape Plan** directly from each journey card.
+- **3D Experience (`StartupSplash`, `TrainTwin3D`, `/coach-3d`)**: Cinematic Three.js Indian Railways express train startup sequence (respecting `prefers-reduced-motion`), live 3D Train Twin connection monitor, and interactive 3D Station/Coach boarding guide.
+
+### Recovery, AI Companion & Accessibility (`/plan-b`, `/escape-plan`, `/refund`, `/pickup`)
+- **Plan B Next Trains (`/plan-b`)**: Ranks non-cancelled onward trains departing after `Train A Predicted Arrival + Transfer Time`, paired with plain-language English & Hindi explanations.
+- **Escape Plan (`/escape-plan`)**: Multi-modal cab, state bus, and metro fallback options with estimated INR fares (OpenRouteService distances + DynamoDB `FareRules`).
+- **IRCTC TDR Refund Assistant (`/refund`)**: Step-by-step single-PNR vs. separate-ticket claim guidance with an interactive **3-hour surrender timer**.
+- **Rail Sewak AI Assistant (`POST /ai/rail-sewak`)**: Floating bottom-right assistant grounded strictly in Sukhad Yatra workflows and active trip context in **English, Hindi, and Hinglish**.
+- **Privacy-Safe Family Pickup (`/pickup`, `/share/:token`)**: Shareable read-only ETA tracker for family at the station—strictly strips email and PNR PII.
+- **Safety & Localization Suite**: **Platform Watch (`/platform-watch`)**, **Live Alerts (`/alerts`)**, **Night Safety (`/night-safety`)**, **Winter Buffer (`/winter-buffer`)**, **Delay History (`/delay-history`)**, **Fog Replay Simulator (`/fog-replay`)**, and **10 Indian Languages (`/settings`)**.
+
+---
+
+## 4. Connection Risk Engine & Worked Example
+
+Deterministic risk calculations execute identically in both [connectionEngine.ts](./src/utils/connectionEngine.ts) and [connectionLogic.ts](./backend/src/shared/connectionLogic.ts):
+
+$$\text{Total Transfer Time} = \text{Walk Pace} + \text{Platform Walk} + \text{Footbridge} + \text{Winter Fog Buffer} + \text{Safety Margin}$$
+
+$$\text{Available Slack} = \text{Train B Expected Departure} - \left(\text{Train A Expected Arrival} + \text{Total Transfer Time}\right)$$
+
+| Status | Visual Indicator | Trigger Rule | Passenger Action |
 | :--- | :--- | :--- | :--- |
-| **SAFE** | `#16865D` Green | `Extra Buffer >= 20m` (fresh feed) | Proceed normally to connecting platform |
-| **RISKY** | `#D98218` Amber | `0m <= Extra Buffer < 20m` | Watch Decision Deadline & preview Plan B |
-| **MISSED** | `#C62828` Red | `Extra Buffer < 0m` or train cancelled | Open ranked Plan B trains, Escape Plan & Refund Timer |
-| **UNCERTAIN** | `#1B5698` Blue | Missing timing, offline, or `> 15m` old | Never guesses—verify station boards directly |
+| **SAFE** | `#16865D` Forest Green | `Available Slack >= 20m` (fresh feed `<= 15m`) | Proceed normally to the connecting platform |
+| **RISKY** | `#D98218` Amber | `0m <= Available Slack < 20m` (fresh feed `<= 15m`) | Watch Decision Deadline & preview Plan B options |
+| **MISSED** | `#C62828` Crimson | `Available Slack < 0m` or Train B cancelled | Switch to ranked Plan B train, Escape Plan, or TDR claim |
+| **UNCERTAIN** | `#1B5698` Sapphire | Missing timing, offline API, or update `> 15m` old | Never guesses — verify station boards directly |
 
 ### Worked Example: Agra Cantt (`AGC`) → Chandigarh (`CDG`) via New Delhi (`NDLS`)
-- **Train 1 (`12002` Bhopal Shatabdi)**: Scheduled `NDLS` arrival `07:30`
-- **Train 2 (`12011` Kalka Shatabdi)**: Scheduled `NDLS` departure `08:25`
-- **Transfer Time**: `15m` (`Normal Walk`) → **Latest Safe Arrival Cutoff**: `08:10`
+- **Train A (`12002` Bhopal Shatabdi)**: Scheduled `NDLS` arrival `07:30`
+- **Train B (`12011` Kalka Shatabdi)**: Scheduled `NDLS` departure `08:25`
+- **Required Transfer Time**: `15m` (`Normal Walk`) → **Latest Safe Arrival Cutoff**: `08:10`
 
-| Scenario | Train 1 Delay | Buffer Left | Result | What Sukhad Yatra Does |
-| :--- | :--- | :--- | :--- | :--- |
-| **On Time** | `0m` | `+40m` | **SAFE** | Shows green status and platform walk guide |
-| **Moderate Delay** | `+30m` | `+10m` | **RISKY** | Fires EN/HI alert with `08:10` cutoff & readies Plan B |
-| **Heavy Fog Delay** | `+55m` | `-15m` | **MISSED** | Ranks next trains in Plan B, road Escape options & starts 3h TDR timer |
-| **Feed Silence** | *No update 22m* | `Last known` | **UNCERTAIN** | Flags `22m ago` age honestly instead of displaying stale safety |
+| Scenario | Train A Delay | Predicted Arrival | Slack Left | Risk State | Automated System Action |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **On Time** | `+0m` | `07:30` | `+40m` | **SAFE** | Confirms green status & platform walk guide |
+| **Moderate Delay** | `+30m` | `08:00` | `+10m` | **RISKY** | Publishes EN/HI alert with `08:10` cutoff & readies Plan B |
+| **Heavy Fog Delay** | `+55m` | `08:25` | `-15m` | **MISSED** | Surfaces ranked Plan B trains, cab/bus Escape options & 3h TDR timer |
+| **Feed Silence** | *No update for 22m* | *Last known* | `UNCERTAIN` | **UNCERTAIN** | Flags `22m ago (stale)` transparently instead of false safety |
 
 ---
 
-## System & AWS Serverless Architecture
+## 5. AWS Cloud & Serverless Architecture
+
+Sukhad Yatra runs on an event-driven, pay-per-request **AWS Serverless** stack declared in [template.yaml](./template.yaml) (`ap-south-1` Mumbai), fronted by **AWS Amplify Hosting** and automated via **GitHub Actions CI/CD** ([deploy-sam.yml](./.github/workflows/deploy-sam.yml)).
 
 ```mermaid
 flowchart TB
-    subgraph Client["Frontend SPA (React 19 · Vite 8 · Tailwind v4 · Three.js)"]
-        UI["Sukhad Yatra Web App (:3000)"]
-        AIW["Rail Sewak Chat & Route Search UI"]
+    subgraph Client["Frontend Delivery (AWS Amplify Hosting)"]
+        AMP["AWS Amplify SPA\nReact 19 · Vite 8 · Tailwind v4 · Three.js\n(200 Rewrite SPA Routing)"]
     end
 
-    subgraph API["HTTP API Gateway / Local Express Gateway (:4000)"]
-        GW["REST Endpoints (/trips, /trains, /pnr, /planb, /escape, /share, /alerts, /ai/*)"]
+    subgraph Ingress["AWS API Layer"]
+        APIGW["Amazon API Gateway (HTTP API)\nFogModeApi · CORS Enabled · $default Stage"]
     end
 
-    subgraph Lambdas["Backend Handlers (backend/src/lambdas/)"]
-        L1["createTrip · tripManagement"]
-        L2["getStatus · getTrainInfo · searchTrains"]
-        L3["planB · escapePlan · predictDelay"]
-        L4["pnrLookup · shareView · pollTrains · simulate"]
-        L5["railSewak · tripFinder (Backend AI)"]
+    subgraph Compute["AWS Lambda Microservices (13 SAM Functions · Node.js 20.x · esbuild)"]
+        direction LR
+        L_CORE["Trips & Sharing\ncreateTrip · getStatus\ntripManagement · shareView"]
+        L_TRAIN["Trains & PNR\nsearchTrains · getTrainInfo\npnrLookup · simulate"]
+        L_ML["Recovery & Forecast\nplanB · escapePlan\npredictDelay"]
+        L_AI["AI Assistant & Search\nrailSewak · tripFinder"]
+        L_POLL["Background Poller\npollTrains"]
     end
 
-    subgraph Storage["Data & External Services"]
-        DDB[("Amazon DynamoDB (6 Tables)")]
-        RR["RailRadar Live API"]
-        ORS["OpenRouteService API"]
-        GROQ["Groq API (Server-Side Key Only)"]
+    subgraph Async["AWS Scheduling & Messaging"]
+        EB["Amazon EventBridge\nPollSchedule (rate: 5 minutes)"]
+        SNS["Amazon SNS Topic\nFogMode-Alerts (Email + App)"]
     end
 
-    UI <--> GW
-    AIW <--> GW
-    GW --> L1 & L2 & L3 & L4 & L5
-    L1 & L2 & L3 & L4 <--> DDB
-    L2 & L3 & L4 & L5 --> RR
-    L3 --> ORS
-    L5 --> GROQ
+    subgraph Storage["AWS Persistence & Machine Learning"]
+        DDB[("Amazon DynamoDB (6 Tables)\nPAY_PER_REQUEST · TTL Enabled")]
+        SM["Amazon SageMaker Runtime\nInvokeEndpointCommand\n(Delay Prediction & Plan B Text)"]
+    end
+
+    subgraph External["External Railway, Road & Inference APIs"]
+        RR["RailRadar API v1\n(Multi-Key Rotation + Caching)"]
+        ORS["OpenRouteService API\n(Road Distances)"]
+        LLM["Groq / Gemini / OpenAI\n(Server-Side Keys Only)"]
+    end
+
+    AMP -->|HTTPS JSON| APIGW
+    APIGW --> L_CORE & L_TRAIN & L_ML & L_AI
+    EB -->|Scheduled Trigger| L_POLL
+
+    L_CORE & L_TRAIN & L_ML & L_POLL <--> DDB
+    L_CORE -->|sns:Subscribe| SNS
+    L_POLL -->|sns:Publish EN/HI| SNS
+    L_ML -->|sagemaker:InvokeEndpoint| SM
+
+    L_TRAIN & L_ML & L_POLL & L_AI --> RR
+    L_ML --> ORS
+    L_AI --> LLM
 ```
+
+### Complete AWS Services Deep Dive (8 AWS Tools)
+
+| # | AWS Service | SAM Resource / Config | Architectural Purpose & Implementation Details | Source Files |
+| :-: | :--- | :--- | :--- | :--- |
+| **1** | **AWS Amplify Hosting** | Static SPA Hosting (`dist/`) | Hosts the React + Vite frontend over CloudFront CDN with custom domain/SSL and `200 (Rewrite)` SPA rules so deep links (`/settings`, `/protection`, `/share/:token`) resolve seamlessly | [src/App.tsx](./src/App.tsx) |
+| **2** | **Amazon API Gateway** | `FogModeApi` (`AWS::Serverless::HttpApi`) | Low-latency HTTP API gateway with CORS (`GET`, `POST`, `OPTIONS`) routing client traffic to serverless Lambda functions | [template.yaml](./template.yaml#L47-L60) |
+| **3** | **AWS Lambda** | `13` SAM Functions (`14` handler modules + `httpHelpers.ts`, Node.js `20.x`, `256 MB`, `15s` timeout) | Stateless microservice execution for trips, risk evaluation, 24h cached train search, PNR lookup, Plan B ranking, Escape Plan, sharing, simulation, polling & AI | [backend/src/lambdas/](./backend/src/lambdas/) |
+| **4** | **Amazon DynamoDB** | `6` `PAY_PER_REQUEST` Tables (`Trips`, `TrainStatus`, `Timetable`, `AlertLog`, `DelayHistory`, `FareRules`) | Single-digit millisecond persistence with automatic **TTL** expiration, `3m` live telemetry caching, and `24h` timetable caching to protect external API quotas | [dynamoClient.ts](./backend/src/shared/dynamoClient.ts) |
+| **5** | **Amazon EventBridge** | `PollSchedule` (`Schedule: rate(5 minutes)`) | Periodically triggers `PollTrainsFunction` to evaluate active unmuted trips continuously—even when passenger devices go offline | [template.yaml](./template.yaml#L333-L339), [pollTrains.ts](./backend/src/lambdas/pollTrains.ts) |
+| **6** | **Amazon SNS** | `FogModeAlertsTopic` (`FogMode-Alerts`) | Subscribes opt-in passenger emails (`sns:Subscribe`) in `createTrip.ts` and publishes bilingual English + Hindi alerts (`sns:Publish`) on connection risk transitions | [createTrip.ts](./backend/src/lambdas/createTrip.ts), [pollTrains.ts](./backend/src/lambdas/pollTrains.ts) |
+| **7** | **Amazon SageMaker** | `SageMakerRuntimeClient` + `InvokeEndpointCommand` (`@aws-sdk/client-sagemaker-runtime`) | Invokes configured SageMaker endpoint (`SAGEMAKER_ENDPOINT_NAME`) with IAM `sagemaker:InvokeEndpoint` permission for winter fog delay prediction (`predictDelay.ts`) & Plan B summaries (`planB.ts`) | [predictDelay.ts](./backend/src/lambdas/predictDelay.ts), [planB.ts](./backend/src/lambdas/planB.ts) |
+| **8** | **AWS SAM & IAM** | `template.yaml` (`AWS::Serverless-2016-10-31`) | Infrastructure-as-Code provisioning all DynamoDB CRUD/Read policies, SNS subscribe/publish permissions, SageMaker invoke policies, and API triggers via CloudFormation | [template.yaml](./template.yaml), [deploy-sam.yml](./.github/workflows/deploy-sam.yml) |
+
+> **Local AWS Simulation Parity**: [server.ts](./backend/src/server.ts) mirrors all API Gateway HTTP routes on Express `:4000`, runs a background EventBridge-equivalent polling interval (`POLL_INTERVAL_MS`), connects to **Amazon DynamoDB Local** (`amazon/dynamodb-local:latest` on `:8000`), and falls back automatically to an in-memory store when offline.
 
 ---
 
-## Project Structure
+## 6. Amazon DynamoDB Data Model (6 Tables)
+
+All tables use `PAY_PER_REQUEST` capacity and are automatically verified/created locally via `ensureLocalTables()` in [dynamoClient.ts](./backend/src/shared/dynamoClient.ts):
+
+| Table Name | SAM Resource | Partition Key (`HASH`) | Sort Key (`RANGE`) | TTL Attribute | Role & Caching Strategy |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `FogMode-Trips` | `TripsTable` | `trip_id` (`S`) | — | — | Protected journeys, Train A/B timings, walk buffers, `ticket_type`, `share_token`, alert mute state & `simulation_scenario` |
+| `FogMode-TrainStatus` | `TrainStatusTable` | `train_date` (`S`) | — | `ttl` *(Enabled)* | **3-minute** live running-status cache (`RAILRADAR_LIVE` → `DYNAMODB_CACHE`) cutting redundant API calls |
+| `FogMode-Timetable` | `TimetableTable` | `station_dest` (`S`) | — | — | **24-hour** station-to-station timetable cache backing `/trains/between/:from/:to` and Plan B |
+| `FogMode-AlertLog` | `AlertLogTable` | `trip_id` (`S`) | `timestamp` (`S`) | `ttl` *(Enabled · 7d)* | Stores bilingual alert history (`message` + `message_hi`), delivery channel (`SNS_EMAIL` / `IN_APP`), and read state |
+| `FogMode-DelayHistory` | `DelayHistoryTable` | `train_no` (`S`) | `date_stn` (`S`) | — | Historical arrival delays tagged with `WINTER_FOG` vs `NORMAL` weather flags for Amazon SageMaker `predictDelay` |
+| `FogMode-FareRules` | `FareRulesTable` | `city_mode` (`S`) | — | — | Reference bus, metro, and cab fare calculation rules used by `escapePlan.ts` |
+
+---
+
+## 7. Organized Repository Structure
 
 ```text
 Sukhad_Yatra/
+├── .github/workflows/
+│   └── deploy-sam.yml             # CI/CD pipeline: esbuild Lambda bundling -> AWS SAM deploy
 ├── backend/src/
 │   ├── lambdas/
-│   │   ├── createTrip.ts        # Create protected connection & subscribe alerts
-│   │   ├── tripManagement.ts    # Stations autocomplete, patch/delete trip, alert log
-│   │   ├── getStatus.ts         # Evaluate live connection status & freshness
-│   │   ├── getTrainInfo.ts      # Train timetable & intermediate halts lookup
-│   │   ├── searchTrains.ts      # Direct trains-between search + 24h DynamoDB cache
-│   │   ├── planB.ts             # Ranked alternative trains after arrival + transfer
-│   │   ├── escapePlan.ts        # Bus, metro & cab recovery options + fare rules
-│   │   ├── pnrLookup.ts         # Privacy-safe PNR lookup (strips names; honest fallback)
-│   │   ├── predictDelay.ts      # Historical corridor fog delay prediction
-│   │   ├── shareView.ts         # Sanitized read-only Family Pickup endpoint
-│   │   ├── pollTrains.ts        # Background adaptive poller with 3-min cache
-│   │   ├── simulate.ts          # Scripted fog delay scenario testing
-│   │   ├── railSewak.ts         # Sukhad Yatra-scoped Groq/Gemini passenger assistant
-│   │   └── tripFinder.ts        # Location-based Cheapest & Fastest trip finder (Groq)
-│   ├── shared/                  # dynamoClient (auto-tables + memory fallback), railRadarAdapter, connectionLogic
-│   └── server.ts                # Local Express API gateway (:4000) + polling scheduler
+│   │   ├── createTrip.ts          # Save trip to DynamoDB & subscribe email to Amazon SNS
+│   │   ├── tripManagement.ts      # Station search, patch/delete trip, alerts & demo seed
+│   │   ├── getStatus.ts           # Fetch cached/live status + evaluate connection slack
+│   │   ├── getTrainInfo.ts        # Single train timetable & halts lookup
+│   │   ├── searchTrains.ts        # Direct station-to-station search + 24h DynamoDB cache
+│   │   ├── planB.ts               # Rank onward trains + Amazon SageMaker / EN-HI guidance
+│   │   ├── escapePlan.ts          # Cab, bus & metro recovery options + OpenRouteService
+│   │   ├── pnrLookup.ts           # Privacy-safe PNR lookup (strips names; honest fallback)
+│   │   ├── predictDelay.ts        # Amazon SageMaker + DelayHistory winter fog forecasting
+│   │   ├── shareView.ts           # Read-only sanitized Family Pickup link endpoint
+│   │   ├── pollTrains.ts          # EventBridge scheduled poller + Amazon SNS publisher
+│   │   ├── simulate.ts            # Fog delay scenario injector persisted in DynamoDB
+│   │   ├── railSewak.ts           # Application-scoped passenger AI assistant
+│   │   ├── tripFinder.ts          # City-based Cheapest & Fastest trip finder
+│   │   └── httpHelpers.ts         # Shared API Gateway event parser & JSON response helper
+│   ├── shared/
+│   │   ├── dynamoClient.ts        # AWS SDK v3 DynamoDB client + local in-memory fallback
+│   │   ├── railRadarAdapter.ts    # Multi-key RailRadar v1 adapter + 3-min TrainStatus cache
+│   │   └── connectionLogic.ts     # Authoritative shared backend connection evaluation math
+│   └── server.ts                  # Local Express API Gateway (:4000) + EventBridge interval
 ├── src/
 │   ├── components/
-│   │   ├── home/                # HeroSection.tsx, SmartToolsGrid.tsx
-│   │   ├── planner/             # PnrAutofillPanel.tsx, LocationTripFinderPanel.tsx
-│   │   ├── protection/          # ConnectionSummaryMetrics.tsx, ConnectionTimeline.tsx, DelayTestControls.tsx
-│   │   ├── Layout/AppShell.tsx  # Full-width desktop (1400px) & mobile navigation shell
-│   │   ├── ui/                  # Badge, Button, Card, Dropdown, ErrorState, Input, Modal, Skeleton, Tooltip
-│   │   ├── StartupSplash.tsx    # 3D Three.js sunrise express train intro
-│   │   ├── RailSewakWidget.tsx  # Circular floating Rail Sewak assistant & chat dialog
-│   │   ├── JourneyCard.tsx      # My Journeys card with Plan B & Escape Plan shortcuts
-│   │   └── TrainCoach3DViewer.tsx / TrainTwin3D.tsx / RiskStatus.tsx / PlanBCard.tsx
-│   ├── pages/                   # 20 route screens (Home, FindTrains, AddConnection, MyJourneys, ConnectionCheck, etc.)
-│   ├── services/                # fogApiClient.ts, railSewakService.ts, alertService.ts, pickupApiService.ts
-│   ├── store/                   # Zustand store (useFogModeStore.ts)
-│   ├── i18n/                    # 10 Indian languages (translations.ts)
-│   └── utils/                   # Authoritative connectionEngine.ts math
-├── tests/                       # 4 Vitest suites (29 unit tests)
-├── template.yaml                # AWS SAM serverless stack template
-└── docker-compose.yml           # Optional local DynamoDB container (:8000)
+│   │   ├── home/                  # HeroSection.tsx, SmartToolsGrid.tsx
+│   │   ├── planner/               # PnrAutofillPanel.tsx, LocationTripFinderPanel.tsx
+│   │   ├── protection/            # ConnectionSummaryMetrics, ConnectionTimeline, DelayTestControls
+│   │   ├── Layout/AppShell.tsx    # Top bar, branded Team Sukhad Yatra footer & mobile nav
+│   │   ├── ui/                    # Reusable Button, Card, Badge, Modal, Input, Dropdown, Tooltip, Skeleton
+│   │   ├── StartupSplash.tsx      # 3D Three.js sunrise express train opening scene
+│   │   ├── RailSewakWidget.tsx    # Floating passenger AI chat widget
+│   │   ├── TrainTwin3D.tsx        # Real-time 3D/2D connection risk monitor
+│   │   └── TrainCoach3DViewer.tsx # Interactive 3D coach & platform orientation viewer
+│   ├── pages/                     # 20 screens (Home, AddConnection, FindTrains, MyJourney,
+│   │                              # ConnectionProtection, PlanB, EscapePlan, PnrAssistant, RefundAssistant,
+│   │                              # PickupMode, PlatformWatch, NightSafety, WinterBuffer, DelayHistory, etc.)
+│   ├── services/                  # fogApiClient.ts, railSewakService.ts, alertService.ts, pickupApiService.ts
+│   ├── store/                     # useFogModeStore.ts (Zustand persistence + API sync)
+│   ├── i18n/                      # 10 Indian languages (translations.ts)
+│   └── utils/                     # connectionEngine.ts (deterministic client risk math)
+├── database/                      # Relational SQL schema & seed data reference
+├── deployment/                    # Docker Compose, frontend Dockerfile & Nginx SPA routing
+├── docs/                          # API.md, architecture.md, DEPLOY.md, STATUS.md
+├── tests/                         # 4 Vitest suites (29/29 passing unit tests)
+├── template.yaml                  # AWS SAM template (API Gateway, 13 Lambdas, 6 DDB, SNS, EventBridge)
+├── docker-compose.yml             # Local Amazon DynamoDB Docker container (:8000)
+├── LICENSE                        # MIT License (Copyright 2026 Team Sukhad Yatra)
+└── package.json                   # Unified frontend, backend & test scripts
 ```
 
 ---
 
-## API Endpoints
+## 8. Backend API Reference
 
-| Method & Path | Handler | Purpose |
-| :--- | :--- | :--- |
-| `GET /health` | `server.ts` | Health status, `railradarConfigured`, `aiConfigured`, DynamoDB mode |
-| `GET /stations?q=` | `tripManagement.ts` | Station code & name autocomplete |
-| `GET /trains/between/:from/:to` | `searchTrains.ts` | Direct train search with 24h DynamoDB timetable cache |
-| `GET /trains/:trainNumber` | `getTrainInfo.ts` | Timetable, platforms, and intermediate station halts |
-| `POST /trips` | `createTrip.ts` | Save trip, create `share_token`, register alerts |
-| `GET /trips/:id/status` | `getStatus.ts` | Live risk evaluation, slack, deadline & freshness |
-| `PATCH /trips/:id` / `DELETE /trips/:id` | `tripManagement.ts` | Update buffers/profile/mute or remove trip |
-| `GET /trips/:id/planb` | `planB.ts` | Ranked onward trains after predicted arrival + transfer |
-| `GET /trips/:id/escape` | `escapePlan.ts` | Bus, metro & cab recovery options with estimated fares |
-| `GET /trips/:id/predict` | `predictDelay.ts` | Corridor winter fog delay estimation |
-| `POST /pnr` | `pnrLookup.ts` | PNR lookup & linked vs. separate ticket classification |
-| `POST /ai/rail-sewak` | `railSewak.ts` | Sukhad Yatra-scoped passenger AI chat (Groq / Gemini) |
-| `POST /ai/find-trips` | `tripFinder.ts` | Location-based Cheapest & Fastest route finder (Groq) |
-| `GET /share/:token` | `shareView.ts` | Privacy-safe read-only Family Pickup status |
-| `GET /alerts` & `POST /alerts/:id/read` | `tripManagement.ts` | Alert history & read acknowledgement |
-| `POST /admin/simulate` & `POST /admin/poll` | `simulate.ts` / `pollTrains.ts` | Scripted scenario playback & manual poller trigger |
-
----
-
-## How Sukhad Yatra Stands Apart
-
-| Platform | Focus | What Sukhad Yatra Adds |
-| :--- | :--- | :--- |
-| **NTES / ixigo / Where Is My Train** | Tracks one train at a time | Evaluates the **transfer window between two trains** using walking pace, bridge time & fog buffer |
-| **IRCTC Connecting Journey** | Post-miss TDR refund rules | Pre-miss **Decision Deadline**, 3D risk clarity, ranked Plan B trains, road Escape Plan & 3h TDR timer |
-| **Generic Chatbots** | Unverified general trivia | **Rail Sewak** stays strictly inside your trip context & Indian Railways travel help without inventing live status |
+| Group | Method & Route | Handler | AWS & External Services Used | Purpose |
+| :--- | :--- | :--- | :--- | :--- |
+| **System** | `GET /health` | `server.ts` | DynamoDB check | Service status, `railradarConfigured`, `aiConfigured`, DynamoDB mode |
+| **System** | `GET /stations?q=` | `tripManagement.ts` | Station directory | Indian Railways station name & code autocomplete |
+| **Trains** | `GET /trains/between/:from/:to` | `searchTrains.ts` | **DynamoDB (`Timetable`)** + RailRadar | Direct train search with 24-hour timetable caching |
+| **Trains** | `GET /trains/:trainNumber` | `getTrainInfo.ts` | RailRadar API | Full train timetable, platforms, and intermediate stops |
+| **Trains** | `POST /pnr` | `pnrLookup.ts` | RailRadar API | Privacy-safe PNR auto-fill & ticket relationship check |
+| **Trips** | `POST /trips` | `createTrip.ts` | **DynamoDB (`Trips`)** + **Amazon SNS** | Create protected journey, `share_token`, and opt-in email subscription |
+| **Trips** | `GET /trips/:id/status` | `getStatus.ts` | **DynamoDB (`Trips`, `TrainStatus`)** + RailRadar | Authoritative risk status, slack, decision cutoff & data age |
+| **Trips** | `PATCH /trips/:id` · `DELETE` | `tripManagement.ts` | **DynamoDB (`Trips`)** | Update buffers, walk profile, alert muting, or delete journey |
+| **Recovery** | `GET /trips/:id/planb` | `planB.ts` | **DynamoDB** + RailRadar + **Amazon SageMaker** | Ranked backup trains + bilingual EN/HI plain-language advice |
+| **Recovery** | `GET /trips/:id/escape` | `escapePlan.ts` | **DynamoDB (`Trips`, `FareRules`)** + OpenRouteService | Cab, state bus & metro fallback routes with INR fares |
+| **Forecast** | `GET /trips/:id/predict` | `predictDelay.ts` | **DynamoDB (`DelayHistory`)** + **Amazon SageMaker** | Seasonal winter fog delay forecast |
+| **AI** | `POST /ai/rail-sewak` | `railSewak.ts` | Groq / Gemini / OpenAI *(server-side)* | Application-scoped passenger chat assistant |
+| **AI** | `POST /ai/find-trips` | `tripFinder.ts` | Groq / Gemini + RailRadar hints | City-to-city Cheapest & Fastest two-leg trip discovery |
+| **Share** | `GET /share/:token` | `shareView.ts` | **DynamoDB (`Trips`, `TrainStatus`)** | Sanitized Family Pickup read-only arrival view |
+| **Alerts** | `GET /alerts` · `POST /alerts/:id/read` | `tripManagement.ts` | **DynamoDB (`AlertLog`)** | Retrieve bilingual alert log & mark alerts read |
+| **Ops / Demo** | `POST /admin/simulate` · `/admin/poll` | `simulate.ts` / `pollTrains.ts` | **DynamoDB** + **EventBridge / SNS** | Run scripted fog scenarios or manual poll cycle |
 
 ---
 
-## Quick Start (Local Development)
+## 9. Team Sukhad Yatra — Roles & Achievements
 
-### 1. Prerequisites
-- **Node.js 20+**
-- **Docker** *(optional — local backend falls back automatically to in-memory storage if DynamoDB on `:8000` is not running)*
+| Team Member | Role in Sukhad Yatra | Achievements & Credentials | Key Hackathon Contributions | Profiles |
+| :--- | :--- | :--- | :--- | :--- |
+| **Lakshay Porwal** *(Team Leader)* | **System Architecture, Full-Stack Lead & Risk Engine Integration** | **CS Departmental Rank Holder** · **AIR 128 Nationwide** *(Naukri Campus Competition)* · **Hackathon Finalist** · **Full-Stack & Blockchain Developer** | Coordinated overall product execution across the team; defined system architecture and core product features; engineered the connection-risk engine, backend/frontend integration, UI workflows, cloud deployment, debugging & end-to-end testing | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/lakshay-porwal) [![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/lakshay-porwal) |
+| **Hardik Mathur** | **Backend Engineering & AWS Cloud Infrastructure** | **Hackathon Winner** · **Finalist in 10+ Hackathons** · **Open-Source Contributor** · **CSE Departmental Rank Holder** | Led backend microservices and AWS integration across serverless Lambda components, API Gateway connectivity, Amazon DynamoDB modeling, EventBridge/SNS pipelines, and resilient frontend–backend service communication | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/hardik-mathur-5a80a82ba) [![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/HardikMathur11) |
+| **Siddharth Raut** | **Frontend Engineering, UI/UX Design & Domain Research** | **Hackathon Winner** · **Hackathon Finalist** · **Web Designer, QA Tester & Cybersecurity Enthusiast** | Built responsive frontend UI components and passenger user experience flows while conducting deep research on Indian Railways connection challenges, transfer edge cases, and supporting web technologies | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/siddharth-raut-177771286) [![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/rautsiddharth82-crypto) |
+| **Abhyuday Jain** | **Technical Documentation, QA Validation & Security** | **Hackathon Winner** · **Hackathon Finalist** · **Tech Researcher, QA Tester & Cybersecurity Enthusiast** | Authored architecture and implementation documentation; drove thorough application testing, edge-case bug discovery, security checks, and end-to-end user experience validation | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/abhyuday-jain/) [![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/Avalanche2825) |
 
-### 2. Install Dependencies
+---
+
+## 10. Quick Start (Local Development)
+
+### Prerequisites
+- **Node.js 20+** and **npm**
+- **Docker** *(optional — if Amazon DynamoDB Local on `:8000` is not running, the backend automatically uses its built-in in-memory fallback)*
+
+### 1. Install Dependencies
 ```powershell
 npm install --legacy-peer-deps
 ```
 
-### 3. Configure Environment (`.env`)
-Create a `.env` file in the root directory (never commit `.env` to Git):
+### 2. Configure Environment (`.env`)
+Copy [.env.example](./.env.example) to `.env` (`.env*` files are gitignored via [.gitignore](./.gitignore)):
 
-```env
-PORT=4000
-VITE_API_BASE_URL=http://localhost:4000
+| Variable | Side | Purpose |
+| :--- | :--- | :--- |
+| `PORT` | Backend | Express API Gateway port (`4000`) |
+| `VITE_API_BASE_URL` | Frontend | Backend base URL (`http://localhost:4000` locally or AWS API Gateway `ApiUrl`) |
+| `DATA_ADAPTER_MODE` | Backend | `HYBRID` (live RailRadar + 3m DynamoDB cache + safe fallback), `LIVE`, or `SIMULATED` |
+| `RAILRADAR_API_KEY` | Backend | Primary RailRadar v1 key *(supports comma-separated `RAILRADAR_API_KEYS` fallback rotation)* |
+| `ORS_API_KEY` | Backend | Optional OpenRouteService key for live cab distance calculation |
+| `DYNAMODB_ENDPOINT` | Backend | `http://localhost:8000` for Docker DynamoDB Local *(unset in AWS Lambda)* |
+| `AWS_REGION` | Backend | AWS region (`ap-south-1`) |
+| `ALERTS_TOPIC_ARN` | Backend | Amazon SNS Topic ARN for bilingual email notifications |
+| `SAGEMAKER_ENDPOINT_NAME` | Backend | Optional Amazon SageMaker Runtime endpoint name |
+| `GROQ_API_KEY` / `GROQ_MODEL` | Backend | Primary Rail Sewak & Trip Finder server key (`openai/gpt-oss-120b`) |
+| `GEMINI_API_KEY` / `OPENAI_API_KEY` | Backend | Optional secondary AI fallback keys |
 
-DATA_ADAPTER_MODE=HYBRID
-RAILRADAR_API_KEY=your_railradar_api_key
-RAILRADAR_BASE_URL=https://api.railradar.in/v1
-ORS_API_KEY=your_openrouteservice_key
-
-# Backend-only AI credentials (never use VITE_ prefix)
-GROQ_API_KEY=your_groq_api_key
-GROQ_MODEL=openai/gpt-oss-120b
-```
-
-### 4. Run Locally
+### 3. Run Locally
 ```powershell
-# Terminal 1 (optional): Start local DynamoDB (:8000)
+# Terminal 1 (optional): Start Amazon DynamoDB Local on :8000
 docker compose up -d
 
-# Terminal 2: Start local Backend API (:4000)
+# Terminal 2: Start local API Gateway (:4000) + EventBridge-style polling interval
 npm run dev:api
 
-# Terminal 3: Start React + Vite Frontend (:3000)
+# Terminal 3: Start React 19 + Vite Frontend (:3000)
 npm run dev
 ```
 Open **http://localhost:3000** in your browser.
 
 ---
 
-## Verification & Build
+## 11. AWS Cloud Deployment (SAM & Amplify)
+
+### Backend Serverless Deployment (AWS SAM CLI)
+```powershell
+# 1. Bundle all AWS Lambda handlers with esbuild
+npm run build:backend
+
+# 2. Validate & build AWS SAM CloudFormation artifacts
+sam validate --region ap-south-1
+sam build
+
+# 3. Deploy API Gateway, 13 Lambdas, 6 DynamoDB tables, SNS Topic & EventBridge Schedule
+sam deploy --guided --region ap-south-1 --capabilities CAPABILITY_IAM
+```
+Provide `RailRadarApiKey`, `RailRadarApiKeys`, `GroqApiKey`, and optional `GeminiApiKey` when prompted, and note the output `ApiUrl` (`https://<api-id>.execute-api.ap-south-1.amazonaws.com`). Or trigger automated CI/CD deployment via GitHub Actions in [.github/workflows/deploy-sam.yml](./.github/workflows/deploy-sam.yml).
+
+### AWS Amplify Frontend Hosting & SPA Routing
+1. Connect the repository to **AWS Amplify Hosting** (`npm run build` → artifact folder `dist`).
+2. Add environment variable `VITE_API_BASE_URL` pointing to the deployed API Gateway `ApiUrl`.
+3. Configure **SPA Client-Side Routing** so refreshing any deep route (`/settings`, `/protection`, `/my-journey`, `/share/:token`) works without `404 Not Found`:
+   - In **AWS Amplify Console → Settings → Rewrites and redirects** *(or Command palette `Ctrl+K` → `Rewrites and redirects`)*, add:
+     - **Source address:** `</^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp)$)([^.]+$)+/>`
+     - **Target address:** `/index.html`
+     - **Type:** `200 (Rewrite)`
+
+### Containerized Docker & Nginx Option
+See [deployment/README.md](./deployment/README.md), [deployment/docker/docker-compose.yml](./deployment/docker/docker-compose.yml), and [deployment/nginx/default.conf](./deployment/nginx/default.conf) (`try_files $uri $uri/ /index.html;` pre-configured).
+
+---
+
+## 12. Verification & Automated Test Suite
 
 ```powershell
-# TypeScript static check
-npm run lint
-
-# Run all 29 Vitest unit tests across 4 suites
-npm test
-
-# Build optimized frontend bundle (dist/)
-npm run build
-
-# Bundle all backend Lambda handlers (backend/dist/lambdas/)
-npm run build:backend
+npm run lint          # TypeScript compiler type-check (tsc --noEmit)
+npm test              # Vitest unit suites (4 files, 29 tests)
+npm run build         # Production Vite bundle -> dist/
+npm run build:backend # Bundle Lambda handlers -> backend/dist/lambdas/
 ```
 
----
-
-## AWS Deployment (SAM & Amplify)
-
-1. Build Lambda bundles and deploy the serverless API stack:
-   ```powershell
-   npm run build:backend
-   sam validate --region ap-south-1
-   sam build
-   sam deploy --guided --region ap-south-1
-   ```
-   Supply `GroqApiKey` (plus `RailRadarApiKey` and optional `GeminiApiKey`) when prompted.
-2. Connect the repository to **AWS Amplify**, set `VITE_API_BASE_URL=<ApiUrl>`, and deploy `dist/`.
+| Test Suite | Tests | Scope Verified |
+| :--- | :---: | :--- |
+| [connectionEngine.test.ts](./tests/connectionEngine.test.ts) | `15` | `SAFE` / `RISKY` / `MISSED` / `UNCERTAIN`, 15m staleness guard, midnight wraparound, winter cushions & cancellations |
+| [smartAlertsAndPlanB.test.ts](./tests/smartAlertsAndPlanB.test.ts) | `6` | Alert de-duplication, severity escalation, cooldown intervals & Plan B ranking |
+| [pickupWinterAndReplay.test.ts](./tests/pickupWinterAndReplay.test.ts) | `6` | Sanitized Family Pickup payloads, seasonal winter buffers & scripted fog replay transitions |
+| [railSewakContext.test.ts](./tests/railSewakContext.test.ts) | `2` | Context builder accuracy & strict application-scoped prompt boundaries |
 
 ---
 
-## Security & Privacy
-- **Zero Personal PII**: No passenger names or phone numbers are ever stored or returned.
-- **Sanitized Pickup Links (`/p/:token`, `/share/:token`)**: Strictly strips `email` and `pnr` from public responses.
-- **Server-Side Keys Only**: `GROQ_API_KEY`, `GEMINI_API_KEY`, and `RAILRADAR_API_KEY` stay strictly in backend environment variables (`.env*` ignored by [.gitignore](./.gitignore)).
+## 13. Security, Privacy & Reliability Guarantees
+
+- **Zero Fabricated Telemetry**: Missing or `> 15 minute` old railway feeds always surface as `UNCERTAIN` with explicit data timestamps.
+- **No Personal PII Stored**: Passenger names and phone numbers are never stored; `/share/:token` Family Pickup responses strip `email` and `pnr`.
+- **Server-Side Secret Hygiene**: All external API and LLM credentials stay strictly server-side in backend environment variables (`.env*` excluded via [.gitignore](./.gitignore), zero `VITE_` secret exposure).
 
 ---
 
-## License
+## 14. License
 
-This project is licensed under the **MIT License** — see the [LICENSE](./LICENSE) file for details.
+This project is open-source under the **MIT License** — see [LICENSE](./LICENSE) for complete terms.
 
 ---
 
@@ -300,6 +402,6 @@ This project is licensed under the **MIT License** — see the [LICENSE](./LICEN
 
 **Built with ❤️ by Team Sukhad Yatra**
 
-*Smarter Journeys. Safer Connections.*
+*Smarter Journeys. Safer Connections · Winter Hacks × AWS Builder Center*
 
 </div>
