@@ -262,7 +262,10 @@ Sukhad_Yatra/
 └── package.json                   # Unified frontend, backend & test scripts
 ```
 
----
+    subgraph External["External Railway & Road APIs"]
+        RR["RailRadar API v1\n(Multi-Key Rotation + Caching)"]
+        ORS["OpenRouteService API\n(Road Distances)"]
+    end
 
 ## 8. Backend API Reference
 

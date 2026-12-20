@@ -30,56 +30,82 @@ function createSukhadYatra3DTrain(): Built3DTrain {
 
   // Authentic Multi-Color Indian Railways Liveries (Green, Blue, Red + White/Steel)
   const forestGreenMat = trackMat(
-    new THREE.MeshStandardMaterial({ color: 0x176b52, roughness: 0.34, metalness: 0.16 })
+    new THREE.MeshStandardMaterial({ color: 0x176b52, roughness: 0.3, metalness: 0.18 })
   );
   const forestDarkMat = trackMat(
-    new THREE.MeshStandardMaterial({ color: 0x0f4938, roughness: 0.42, metalness: 0.18 })
+    new THREE.MeshStandardMaterial({ color: 0x0f4938, roughness: 0.38, metalness: 0.2 })
   );
   const lhbRedMat = trackMat(
-    new THREE.MeshStandardMaterial({ color: 0xc62828, roughness: 0.32, metalness: 0.18 })
+    new THREE.MeshStandardMaterial({ color: 0xc62828, roughness: 0.28, metalness: 0.2 })
   );
   const lhbDarkRedMat = trackMat(
-    new THREE.MeshStandardMaterial({ color: 0x8e1b1b, roughness: 0.4, metalness: 0.18 })
+    new THREE.MeshStandardMaterial({ color: 0x8e1b1b, roughness: 0.36, metalness: 0.2 })
   );
   const railBlueMat = trackMat(
-    new THREE.MeshStandardMaterial({ color: 0x1b5698, roughness: 0.32, metalness: 0.18 })
+    new THREE.MeshStandardMaterial({ color: 0x1b5698, roughness: 0.28, metalness: 0.2 })
   );
   const railDarkBlueMat = trackMat(
-    new THREE.MeshStandardMaterial({ color: 0x123b6b, roughness: 0.4, metalness: 0.18 })
+    new THREE.MeshStandardMaterial({ color: 0x123b6b, roughness: 0.36, metalness: 0.2 })
   );
   const whiteBodyMat = trackMat(
-    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.26, metalness: 0.12 })
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.22, metalness: 0.14 })
   );
   const silverRoofMat = trackMat(
-    new THREE.MeshStandardMaterial({ color: 0xe6e9e6, roughness: 0.42, metalness: 0.28 })
+    new THREE.MeshStandardMaterial({ color: 0xe6eae7, roughness: 0.38, metalness: 0.34 })
   );
   const chassisMat = trackMat(
-    new THREE.MeshStandardMaterial({ color: 0x1e2529, roughness: 0.65, metalness: 0.45 })
+    new THREE.MeshStandardMaterial({ color: 0x1d2428, roughness: 0.6, metalness: 0.48 })
   );
   const steelMat = trackMat(
-    new THREE.MeshStandardMaterial({ color: 0x7c878e, roughness: 0.3, metalness: 0.86 })
+    new THREE.MeshStandardMaterial({ color: 0x859098, roughness: 0.26, metalness: 0.88 })
   );
-  const glassMat = trackMat(
+  const cabGlassMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: 0x101e2b,
-      roughness: 0.08,
+      color: 0x0d1b26,
+      roughness: 0.06,
+      metalness: 0.18,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+    })
+  );
+  const coachWindowMat = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0x1c2b36,
+      emissive: 0xffd180,
+      emissiveIntensity: 0.32,
+      roughness: 0.1,
       metalness: 0.15,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.08,
     })
   );
   const headlampMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: 0xfff8dc,
       emissive: 0xffe082,
-      emissiveIntensity: 2.0,
-      roughness: 0.15,
+      emissiveIntensity: 2.5,
+      roughness: 0.12,
+    })
+  );
+  const tailLampMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xff4d4d,
+      emissive: 0xe53935,
+      emissiveIntensity: 2.2,
+      roughness: 0.18,
+    })
+  );
+  const beamMat = trackMat(
+    new THREE.MeshBasicMaterial({
+      color: 0xfff3c4,
+      transparent: true,
+      opacity: 0.13,
+      depthWrite: false,
     })
   );
 
   const coachLength = 7.4;
   const coachStep = 7.95;
-  const locoLength = 8.4;
+  const locoLength = 8.5;
 
   const wheelGeo = trackGeo(new THREE.CylinderGeometry(0.36, 0.36, 0.14, 18));
   wheelGeo.rotateX(Math.PI / 2);
@@ -95,7 +121,7 @@ function createSukhadYatra3DTrain(): Built3DTrain {
     wheels.push(axlePivot);
   };
 
-  // 1. Lead WAP-7 Electric Locomotive (White shell, Crimson Red belt + Blue & Green accents)
+  // 1. Lead WAP-7 Electric Locomotive (White shell, Crimson Red belt + Blue & Green stripes)
   const loco = new THREE.Group();
   const locoUnderframe = new THREE.Mesh(
     trackGeo(new THREE.BoxGeometry(locoLength, 0.34, 2.74)),
@@ -125,30 +151,29 @@ function createSukhadYatra3DTrain(): Built3DTrain {
   locoShell.receiveShadow = true;
   loco.add(locoShell);
 
-  // Classic Red lower band + Blue mid stripe + Forest Green roof crown stripe
   const locoRedBelt = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(locoLength - 0.44, 0.44, 2.86)),
+    trackGeo(new THREE.BoxGeometry(locoLength - 0.42, 0.44, 2.86)),
     lhbRedMat
   );
   locoRedBelt.position.y = 1.14;
   loco.add(locoRedBelt);
 
   const locoBlueStripe = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(locoLength - 0.44, 0.14, 2.87)),
+    trackGeo(new THREE.BoxGeometry(locoLength - 0.42, 0.15, 2.87)),
     railBlueMat
   );
   locoBlueStripe.position.y = 1.44;
   loco.add(locoBlueStripe);
 
   const locoGreenStripe = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(locoLength - 0.48, 0.12, 2.85)),
+    trackGeo(new THREE.BoxGeometry(locoLength - 0.46, 0.13, 2.85)),
     forestGreenMat
   );
   locoGreenStripe.position.y = 2.82;
   loco.add(locoGreenStripe);
 
   // Slanted Aerodynamic Cabs
-  const cabGeo = trackGeo(new THREE.BoxGeometry(0.65, 1.88, 2.74));
+  const cabGeo = trackGeo(new THREE.BoxGeometry(0.68, 1.88, 2.74));
   const windshieldGeo = trackGeo(new THREE.BoxGeometry(0.1, 0.58, 2.12));
   for (const endSign of [-1, 1]) {
     const cab = new THREE.Mesh(cabGeo, whiteBodyMat);
@@ -157,13 +182,13 @@ function createSukhadYatra3DTrain(): Built3DTrain {
     cab.castShadow = true;
     loco.add(cab);
 
-    const glass = new THREE.Mesh(windshieldGeo, glassMat);
+    const glass = new THREE.Mesh(windshieldGeo, cabGlassMat);
     glass.position.set(endSign * (locoLength / 2 - 0.04), 2.32, 0);
     glass.rotation.z = endSign * -0.09;
     loco.add(glass);
   }
 
-  // Twin Warm LED Headlamps + Crimson Buffer Beam
+  // Twin Warm LED Headlamps + Volumetric Beam Cone + Crimson Buffer Beam
   const leadX = locoLength / 2 + 0.02;
   const lampGeo = trackGeo(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 14));
   lampGeo.rotateZ(Math.PI / 2);
@@ -173,17 +198,23 @@ function createSukhadYatra3DTrain(): Built3DTrain {
     loco.add(lamp);
   }
   const upperLamp = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(0.08, 0.22, 0.42)),
+    trackGeo(new THREE.BoxGeometry(0.08, 0.22, 0.44)),
     headlampMat
   );
   upperLamp.position.set(leadX - 0.05, 2.74, 0);
   loco.add(upperLamp);
 
+  const beamGeo = trackGeo(new THREE.ConeGeometry(2.1, 9.5, 20, 1, true));
+  beamGeo.rotateZ(Math.PI / 2);
+  const beam = new THREE.Mesh(beamGeo, beamMat);
+  beam.position.set(leadX + 4.75, 1.42, 0);
+  loco.add(beam);
+
   const cattleGuard = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(0.32, 0.36, 2.76)),
+    trackGeo(new THREE.BoxGeometry(0.34, 0.36, 2.76)),
     lhbDarkRedMat
   );
-  cattleGuard.position.set(locoLength / 2 + 0.04, 0.6, 0);
+  cattleGuard.position.set(locoLength / 2 + 0.06, 0.6, 0);
   loco.add(cattleGuard);
 
   // Curved Roof + Raised Diamond Pantograph
@@ -296,7 +327,7 @@ function createSukhadYatra3DTrain(): Built3DTrain {
 
     for (let w = 0; w < 7; w++) {
       const wx = -2.28 + w * 0.76;
-      const win = new THREE.Mesh(windowStripGeo, glassMat);
+      const win = new THREE.Mesh(windowStripGeo, coachWindowMat);
       win.position.set(wx, 2.1, 0);
       coach.add(win);
     }
@@ -304,6 +335,16 @@ function createSukhadYatra3DTrain(): Built3DTrain {
     const gangway = new THREE.Mesh(gangwayGeo, chassisMat);
     gangway.position.set(coachLength / 2 + 0.28, 1.8, 0);
     coach.add(gangway);
+
+    // Rear tail lamp marker on last coach
+    if (i === coachLiveries.length - 1) {
+      const tailMarker = new THREE.Mesh(
+        trackGeo(new THREE.SphereGeometry(0.14, 10, 10)),
+        tailLampMat
+      );
+      tailMarker.position.set(-coachLength / 2 - 0.04, 1.55, 0.75);
+      coach.add(tailMarker);
+    }
 
     root.add(coach);
   }
@@ -316,6 +357,25 @@ function createSukhadYatra3DTrain(): Built3DTrain {
       materials.forEach((m) => m.dispose());
     },
   };
+}
+
+function createSunriseSkyTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 16;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#D4E4F4');
+    grad.addColorStop(0.48, '#EAF2F8');
+    grad.addColorStop(0.78, '#FBF1E3');
+    grad.addColorStop(1, '#F6DFC6');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 16, 256);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 export const StartupSplash: React.FC = () => {
@@ -376,37 +436,38 @@ export const StartupSplash: React.FC = () => {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.15;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    // Bright Morning Sky + Subtle Blue-Ivory Atmospheric Horizon
+    // Golden-Morning Atmospheric Horizon + Soft Sunrise Sky Gradient
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf4f7f9);
-    scene.fog = new THREE.Fog(0xf4f7f9, 44, 118);
+    const skyTexture = createSunriseSkyTexture();
+    scene.background = skyTexture;
+    scene.fog = new THREE.Fog(0xf5ece2, 48, 130);
 
     const isMobile = width < 640;
-    const camera = new THREE.PerspectiveCamera(isMobile ? 44 : 35, width / height, 0.2, 180);
-    camera.position.set(8.5, isMobile ? 4.4 : 3.5, isMobile ? 21 : 15.5);
+    const camera = new THREE.PerspectiveCamera(isMobile ? 43 : 33, width / height, 0.2, 190);
+    camera.position.set(8.2, isMobile ? 3.5 : 2.75, isMobile ? 19.5 : 13.8);
     camera.lookAt(0, 1.85, 0);
 
-    const hemi = new THREE.HemisphereLight(0xffffff, 0xd8e0e6, 1.3);
+    const hemi = new THREE.HemisphereLight(0xfff9ee, 0xd0ddd6, 1.38);
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xfffaf2, 2.1);
-    sun.position.set(18, 24, 16);
+    const sun = new THREE.DirectionalLight(0xffeed4, 2.45);
+    sun.position.set(22, 20, 18);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.near = 2;
-    sun.shadow.camera.far = 85;
-    sun.shadow.camera.left = -35;
-    sun.shadow.camera.right = 35;
-    sun.shadow.camera.top = 15;
-    sun.shadow.camera.bottom = -15;
+    sun.shadow.camera.far = 90;
+    sun.shadow.camera.left = -38;
+    sun.shadow.camera.right = 38;
+    sun.shadow.camera.top = 16;
+    sun.shadow.camera.bottom = -16;
     scene.add(sun);
 
-    const fill = new THREE.DirectionalLight(0xe6eff8, 0.7);
-    fill.position.set(-14, 8, -12);
+    const fill = new THREE.DirectionalLight(0xd5e8fb, 0.85);
+    fill.position.set(-16, 9, -12);
     scene.add(fill);
 
     const envGeos: THREE.BufferGeometry[] = [];
@@ -420,33 +481,85 @@ export const StartupSplash: React.FC = () => {
       return m;
     };
 
-    // Ground & Ballast Embankment
-    const groundMat = regMat(
-      new THREE.MeshStandardMaterial({ color: 0xecf1eb, roughness: 0.96, metalness: 0 })
+    // Soft Glowing Morning Sun Disc over Distant Horizon
+    const sunDisc = new THREE.Mesh(
+      regGeo(new THREE.CircleGeometry(7.5, 32)),
+      regMat(
+        new THREE.MeshBasicMaterial({
+          color: 0xffe4b5,
+          transparent: true,
+          opacity: 0.55,
+          fog: false,
+        })
+      )
     );
-    const ground = new THREE.Mesh(regGeo(new THREE.PlaneGeometry(240, 120)), groundMat);
+    sunDisc.position.set(34, 13, -72);
+    scene.add(sunDisc);
+
+    // Subtle Drifting Morning Mist Particles
+    const mistCount = 90;
+    const mistPositions = new Float32Array(mistCount * 3);
+    for (let i = 0; i < mistCount; i++) {
+      mistPositions[i * 3] = (Math.random() - 0.5) * 84;
+      mistPositions[i * 3 + 1] = 0.45 + Math.random() * 4.5;
+      mistPositions[i * 3 + 2] = (Math.random() - 0.5) * 18;
+    }
+    const mistGeo = regGeo(new THREE.BufferGeometry());
+    mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPositions, 3));
+    const mistMat = regMat(
+      new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: 0.24,
+        transparent: true,
+        opacity: 0.45,
+      })
+    );
+    const mistPoints = new THREE.Points(mistGeo, mistMat);
+    scene.add(mistPoints);
+
+    // Ground, Ballast & Foreground Green Meadow
+    const groundMat = regMat(
+      new THREE.MeshStandardMaterial({ color: 0xe6efe6, roughness: 0.96, metalness: 0 })
+    );
+    const ground = new THREE.Mesh(regGeo(new THREE.PlaneGeometry(260, 140)), groundMat);
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    const ballastMat = regMat(
-      new THREE.MeshStandardMaterial({ color: 0xdce1dc, roughness: 0.92, metalness: 0.04 })
+    // Distant Rolling Hills Silhouette for Sense of Travel & Landscape Depth
+    const hillMat = regMat(
+      new THREE.MeshStandardMaterial({ color: 0xd4e1dc, roughness: 0.95 })
     );
-    const ballast = new THREE.Mesh(regGeo(new THREE.BoxGeometry(190, 0.16, 4.4)), ballastMat);
+    for (const hCfg of [
+      { x: -34, z: -42, rx: 28, ry: 7.5 },
+      { x: 6, z: -46, rx: 32, ry: 9.2 },
+      { x: 44, z: -40, rx: 26, ry: 6.8 },
+    ]) {
+      const hillGeo = regGeo(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2));
+      const hill = new THREE.Mesh(hillGeo, hillMat);
+      hill.position.set(hCfg.x, 0, hCfg.z);
+      hill.scale.set(hCfg.rx, hCfg.ry, 12);
+      scene.add(hill);
+    }
+
+    const ballastMat = regMat(
+      new THREE.MeshStandardMaterial({ color: 0xd8ddd9, roughness: 0.92, metalness: 0.04 })
+    );
+    const ballast = new THREE.Mesh(regGeo(new THREE.BoxGeometry(200, 0.16, 4.5)), ballastMat);
     ballast.position.y = 0.04;
     ballast.receiveShadow = true;
     scene.add(ballast);
 
     const sleeperMat = regMat(
-      new THREE.MeshStandardMaterial({ color: 0xbcc4be, roughness: 0.85, metalness: 0.05 })
+      new THREE.MeshStandardMaterial({ color: 0xb4bdb6, roughness: 0.85, metalness: 0.05 })
     );
     const sleeperGeo = regGeo(new THREE.BoxGeometry(0.32, 0.12, 2.7));
-    const sleeperCount = 130;
+    const sleeperCount = 140;
     const sleepers = new THREE.InstancedMesh(sleeperGeo, sleeperMat, sleeperCount);
     sleepers.receiveShadow = true;
     const dummy = new THREE.Object3D();
     for (let i = 0; i < sleeperCount; i++) {
-      dummy.position.set(-78 + i * 1.2, 0.11, 0);
+      dummy.position.set(-84 + i * 1.2, 0.11, 0);
       dummy.updateMatrix();
       sleepers.setMatrixAt(i, dummy.matrix);
     }
@@ -454,9 +567,9 @@ export const StartupSplash: React.FC = () => {
 
     // Polished 3D Steel Rails
     const railMat = regMat(
-      new THREE.MeshStandardMaterial({ color: 0x6f7b84, roughness: 0.2, metalness: 0.9 })
+      new THREE.MeshStandardMaterial({ color: 0x6f7b84, roughness: 0.18, metalness: 0.92 })
     );
-    const railGeo = regGeo(new THREE.BoxGeometry(190, 0.12, 0.1));
+    const railGeo = regGeo(new THREE.BoxGeometry(200, 0.12, 0.1));
     for (const rz of [-0.95, 0.95]) {
       const rail = new THREE.Mesh(railGeo, railMat);
       rail.position.set(0, 0.2, rz);
@@ -464,9 +577,47 @@ export const StartupSplash: React.FC = () => {
       scene.add(rail);
     }
 
+    // Trackside Stylized Trees & Bushes Passing in Depth
+    const trunkMat = regMat(new THREE.MeshStandardMaterial({ color: 0x5c4738, roughness: 0.9 }));
+    const foliageMat = regMat(new THREE.MeshStandardMaterial({ color: 0x2d7a5c, roughness: 0.8 }));
+    const foliageAltMat = regMat(new THREE.MeshStandardMaterial({ color: 0x176b52, roughness: 0.82 }));
+    const trunkGeo = regGeo(new THREE.CylinderGeometry(0.12, 0.18, 1.4, 8));
+    const crownGeo = regGeo(new THREE.DodecahedronGeometry(1.1, 0));
+
+    for (let tx = -68; tx <= 68; tx += 17) {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+      trunk.position.y = 0.7;
+      trunk.castShadow = true;
+      const crown = new THREE.Mesh(crownGeo, tx % 34 === 0 ? foliageMat : foliageAltMat);
+      crown.position.y = 1.95;
+      crown.scale.set(1.05, 1.25, 1.05);
+      crown.castShadow = true;
+      tree.add(trunk, crown);
+      tree.position.set(tx, 0, -7.8 - (Math.abs(tx) % 5));
+      scene.add(tree);
+    }
+
+    // Indian Railways Yellow Milestone Post
+    const milestone = new THREE.Group();
+    const stonePost = new THREE.Mesh(
+      regGeo(new THREE.BoxGeometry(0.45, 0.95, 0.22)),
+      regMat(new THREE.MeshStandardMaterial({ color: 0xf4c430, roughness: 0.65 }))
+    );
+    stonePost.position.y = 0.48;
+    stonePost.castShadow = true;
+    const stoneBase = new THREE.Mesh(
+      regGeo(new THREE.BoxGeometry(0.48, 0.25, 0.24)),
+      regMat(new THREE.MeshStandardMaterial({ color: 0x1e2529, roughness: 0.8 }))
+    );
+    stoneBase.position.y = 0.12;
+    milestone.add(stonePost, stoneBase);
+    milestone.position.set(-4, 0, 2.7);
+    scene.add(milestone);
+
     // 3D OHE Catenary Masts & Overhead Wire
     const mastMat = regMat(
-      new THREE.MeshStandardMaterial({ color: 0x3b4d58, roughness: 0.42, metalness: 0.68 })
+      new THREE.MeshStandardMaterial({ color: 0x3b4d58, roughness: 0.4, metalness: 0.7 })
     );
     const postGeo = regGeo(new THREE.BoxGeometry(0.18, 4.6, 0.18));
     const armGeo = regGeo(new THREE.BoxGeometry(0.1, 0.1, 2.7));
@@ -480,7 +631,7 @@ export const StartupSplash: React.FC = () => {
       arm.position.set(mx, 4.25, -1.1);
       scene.add(arm);
     }
-    const wireGeo = regGeo(new THREE.CylinderGeometry(0.018, 0.018, 190, 6));
+    const wireGeo = regGeo(new THREE.CylinderGeometry(0.018, 0.018, 200, 6));
     wireGeo.rotateZ(Math.PI / 2);
     const wire = new THREE.Mesh(wireGeo, mastMat);
     wire.position.set(0, 4.02, 0);
@@ -503,22 +654,52 @@ export const StartupSplash: React.FC = () => {
     scene.add(sigHead);
 
     const sigGreenLight = new THREE.Mesh(
-      regGeo(new THREE.SphereGeometry(0.11, 12, 12)),
+      regGeo(new THREE.SphereGeometry(0.12, 12, 12)),
       regMat(
         new THREE.MeshStandardMaterial({
           color: 0x16a36a,
           emissive: 0x16a36a,
-          emissiveIntensity: 2.2,
+          emissiveIntensity: 2.6,
         })
       )
     );
     sigGreenLight.position.set(14, 4.3, -3.0);
     scene.add(sigGreenLight);
 
+    // Foreground Station Platform Edge with Yellow Safety Tactile Strip
+    const platformEdge = new THREE.Mesh(
+      regGeo(new THREE.BoxGeometry(64, 0.55, 2.2)),
+      regMat(new THREE.MeshStandardMaterial({ color: 0xe2e5df, roughness: 0.85 }))
+    );
+    platformEdge.position.set(8, 0.24, -3.5);
+    platformEdge.receiveShadow = true;
+    scene.add(platformEdge);
+
+    const safetyLine = new THREE.Mesh(
+      regGeo(new THREE.BoxGeometry(64, 0.04, 0.16)),
+      regMat(new THREE.MeshStandardMaterial({ color: 0xf4b400, roughness: 0.55 }))
+    );
+    safetyLine.position.set(8, 0.52, -2.56);
+    scene.add(safetyLine);
+
+    // Warm Platform Lamp Posts
+    const poleMat = regMat(new THREE.MeshStandardMaterial({ color: 0x263238, metalness: 0.6 }));
+    const lampBulbMat = regMat(
+      new THREE.MeshStandardMaterial({ color: 0xfff8dc, emissive: 0xffd54f, emissiveIntensity: 2.0 })
+    );
+    for (const lx of [-10, 6, 22]) {
+      const pole = new THREE.Mesh(regGeo(new THREE.CylinderGeometry(0.06, 0.08, 3.6, 8)), poleMat);
+      pole.position.set(lx, 2.25, -4.1);
+      scene.add(pole);
+      const bulb = new THREE.Mesh(regGeo(new THREE.SphereGeometry(0.16, 10, 10)), lampBulbMat);
+      bulb.position.set(lx, 4.05, -3.95);
+      scene.add(bulb);
+    }
+
     // Build Multi-Color 3D Express Train
     const train = createSukhadYatra3DTrain();
-    const startX = -36;
-    const endX = 74;
+    const startX = -26;
+    const endX = 56;
     train.root.position.set(startX, 0.14, 0);
     scene.add(train.root);
 
@@ -530,8 +711,8 @@ export const StartupSplash: React.FC = () => {
 
     let rafId = 0;
     const startTs = performance.now();
-    const delayMs = 420;
-    const travelMs = 2450;
+    const delayMs = 260;
+    const travelMs = 2850;
 
     const animate = (now: number) => {
       const elapsed = now - startTs;
@@ -539,19 +720,23 @@ export const StartupSplash: React.FC = () => {
       const eased = -(Math.cos(Math.PI * tNorm) - 1) / 2;
 
       const xPos = startX + (endX - startX) * eased;
-      train.root.position.x = xPos;
+      const railBounce = tNorm > 0 && tNorm < 1 ? Math.sin(xPos * 1.45) * 0.012 : 0;
+      train.root.position.set(xPos, 0.14 + railBounce, 0);
 
       const wheelRot = -(xPos - startX) / 0.36;
       for (const w of train.wheels) {
         w.rotation.z = wheelRot;
       }
 
-      const camOffset = (eased - 0.5) * 4.5;
-      camera.position.x = 7.5 + camOffset;
-      camera.lookAt(camOffset * 0.45, 1.85, 0);
+      mistPoints.position.x = -tNorm * 6;
+
+      const camOffset = (eased - 0.5) * 5.2;
+      camera.position.x = 7.6 + camOffset;
+      camera.position.y = (isMobile ? 3.5 : 2.75) - tNorm * 0.2;
+      camera.lookAt(camOffset * 0.48, 1.85, 0);
 
       renderer?.render(scene, camera);
-      if (elapsed < 3900) {
+      if (elapsed < 3950) {
         rafId = window.requestAnimationFrame(animate);
       }
     };
@@ -566,7 +751,7 @@ export const StartupSplash: React.FC = () => {
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
       camera.aspect = w / h;
-      camera.fov = w < 640 ? 44 : 35;
+      camera.fov = w < 640 ? 44 : 34;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
@@ -576,6 +761,7 @@ export const StartupSplash: React.FC = () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', onResize);
       train.dispose();
+      skyTexture.dispose();
       envGeos.forEach((g) => g.dispose());
       envMats.forEach((m) => m.dispose());
       renderer?.dispose();
@@ -588,7 +774,7 @@ export const StartupSplash: React.FC = () => {
     <div
       role="status"
       aria-label="Sukhad Yatra — Smarter Journeys. Safer Connections."
-      className={`fixed inset-0 z-[100] w-screen h-screen overflow-hidden select-none bg-[#F4F7F9] transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[100] w-screen h-screen overflow-hidden select-none bg-[#F1F6F9] transition-opacity duration-500 ${
         phase === 'exiting' ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
@@ -598,23 +784,31 @@ export const StartupSplash: React.FC = () => {
         ) : (
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-b from-[#F4F7F9] via-[#FFFFFF] to-[#E5ECE8]"
+            className="absolute inset-0 bg-gradient-to-b from-[#EAF2F7] via-[#FFFFFF] to-[#E5ECE8]"
           />
         )}
 
-        {/* Centered Sukhad Yatra Branding with Synchronized Green / Blue / Red Rail Accent */}
-        <div className="sy-brand-reveal pointer-events-none relative z-20 flex flex-col items-center justify-center text-center px-6 pt-[12vh] sm:pt-[14vh]">
-          <h1 className="font-display text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-[0.14em] text-[#14231D] uppercase">
-            SUKHAD <span className="text-[#176B52]">YATRA</span>
-          </h1>
-          <div className="mt-3 flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-[3px] w-7 rounded-full bg-[#176B52]" />
-            <span className="h-[3px] w-7 rounded-full bg-[#1B5698]" />
-            <span className="h-[3px] w-7 rounded-full bg-[#C62828]" />
+        {/* Centered Glass-Backed Sukhad Yatra Branding */}
+        <div className="sy-brand-reveal pointer-events-none relative z-20 flex flex-col items-center justify-center text-center px-6 pt-[9vh] sm:pt-[11vh]">
+          <div className="px-7 py-5 sm:px-10 sm:py-7 rounded-2xl bg-white/80 backdrop-blur-md border border-white shadow-[0_16px_44px_rgba(20,35,29,0.12)]">
+            <p className="text-[10px] sm:text-xs font-bold tracking-[0.2em] text-[#1B5698] uppercase mb-2">
+              Indian Railways Journey Companion
+            </p>
+            <h1 className="font-display text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-[0.12em] text-[#14231D] uppercase">
+              SUKHAD <span className="text-[#176B52]">YATRA</span>
+            </h1>
+            <div className="mt-3.5 flex items-center justify-center gap-1.5" aria-hidden="true">
+              <span className="h-[3px] w-8 rounded-full bg-[#176B52]" />
+              <span className="h-[3px] w-8 rounded-full bg-[#1B5698]" />
+              <span className="h-[3px] w-8 rounded-full bg-[#C62828]" />
+            </div>
+            <p className="mt-3 text-xs sm:text-base font-semibold tracking-[0.06em] text-[#14231D]/80">
+              Smarter Journeys. Safer Connections.
+            </p>
+            <div className="mt-4 w-40 mx-auto h-1 rounded-full bg-[#176B52]/15 overflow-hidden">
+              <div className="h-full w-1/2 rounded-full bg-gradient-to-r from-[#176B52] via-[#1B5698] to-[#C62828] sy-track-glide" />
+            </div>
           </div>
-          <p className="mt-3 text-xs sm:text-base font-medium tracking-[0.08em] text-[#1B5698]">
-            Smarter Journeys. Safer Connections.
-          </p>
         </div>
       </div>
     </div>
